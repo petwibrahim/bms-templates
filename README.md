@@ -9,6 +9,7 @@ after the `IMPLEMENTATION` marker goes in the implementation editor.
 | `HEX_ERV_Template.st` | HEX/ERV pair (unit A + B), common dampers, 4 fans, 4 filters, duct pressure PID |
 | `AfterHours_Zone_Template.st` | After-hours push button for one FCU zone (one PROGRAM per zone) |
 | `COMMS_Duty_Standby_Template.st` | Comms room duty/standby DX FCUs with rotation, assist/transfer, overlap |
+| `TEF_Occupancy_Template.st` | Exhaust fan, schedule + motion off-delay, start/stop proving |
 | `GVL_Template.st` | Shared after-hours flags |
 
 ## Reusing on a new controller
@@ -93,6 +94,28 @@ Duty numbers 16/17 are hard-coded in the logic - replace them too.
 - A temperature sensor fault disables the high-temp alarm, so it is alarmed separately.
 - `iDutyFCU` and `xRotationSeen` are RETAIN; `xInitDone` is not.
 - Values marked CONFIRM in the declaration are suggested starting values - set them per project.
+
+---
+
+## TEF_Occupancy_Template.st
+
+**Prefixes to replace:** `L1_TEF_RF_01_`, `T_L1_TEF_RF_01_`, `RF_TEF_01_`, `TEF_RF_01_`,
+`G_TEF_01_DI_MS`, `L1_Resest_DI`.
+
+**BACnet objects**
+
+| Object | Type | Notes |
+|---|---|---|
+| `TEF_RF_01_Selector_MS` | MSV | 1 AUTO / 2 OFF / 3 MANUAL (differs from HEX order) |
+| `L1_TEF_RF_01_Time_Schedule` | Schedule | |
+| `L1_TEF_RF_01_HMI_Reset` | BV | PcVue button must pulse |
+| `RF_TEF_01_Fault` | BV | Combined fault, read-only |
+
+**Behaviour to remember**
+- Auto: runs on motion while scheduled, stops `Motion_Off_Delay` (10 min) after motion is lost.
+- At schedule start with no motion it runs for one delay period.
+- Faults are alarm-only - the fan stays commanded.
+- Reset is edge-triggered and restarts the prove timers.
 
 ---
 
